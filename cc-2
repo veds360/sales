@@ -1,0 +1,11 @@
+launch ec2 with ssh allowed ...and possibly select same subnets
+
+ssh into sender
+create sample.txt
+exit
+scp -i static-site-key.pem static-site-key.pem ubuntu@13.206.205.1:/home/ubuntu
+
+chmod 400 static-site-key.pem ...from sender
+scp -i static-site-key.pem sample.txt ubuntu@172.31.37.41:/home/ubuntu ...private ip of reciever
+
+

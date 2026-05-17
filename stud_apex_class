@@ -1,0 +1,68 @@
+public class sss {
+    public Student__c stud {get;set;}
+    
+    public List<Student__c>StudList {get;set;}
+    
+    public sss(){
+        stud=new Student__c();
+        loadstuds();
+    }
+    
+    public void loadstuds(){
+        StudList=[Select Id,Name,Class__c,Mobile_No__c,Roll_No__c from Student__c];
+    }
+    
+    public void addstud(){
+        if(stud.Name==null || stud.Name.length()<3){
+            ApexPages.addMessage(
+            new ApexPages.Message(
+            ApexPages.Severity.ERROR,'Invalid name'
+            )
+            );
+        }
+        
+        insert stud;
+        
+        ApexPages.addMessage(
+            new ApexPages.Message(
+            ApexPages.Severity.CONFIRM,'Added'
+            )
+            );
+        
+        stud=new Student__c();
+        loadstuds();
+    }
+    
+    public void delstud(){
+        Id StudentId=ApexPages.currentPage().getParameters().get('sid');
+        
+        Student__c s=[Select Id from Student__c where Id=:StudentId];
+        
+        delete s;
+        ApexPages.addMessage(
+            new ApexPages.Message(
+            ApexPages.Severity.CONFIRM,'Deleted'
+            )
+            );
+        loadstuds();
+    }
+    
+    
+    public PageReference editstud(){
+        Id StudId=ApexPages.currentPage().getParameters().get('sid');
+        
+        stud=[Select Id,Name,Class__c,Mobile_No__c,Roll_No__c from Student__c where Id=:StudId];
+        loadstuds();
+        return null;
+        
+    }
+    
+    public void updatestud(){
+        update stud;
+        stud=new Student__c();
+        loadstuds();
+    }
+    
+    
+    
+}

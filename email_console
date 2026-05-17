@@ -1,0 +1,36 @@
+public class EmailConsoleAp {
+
+    public static void sendEmail() {
+
+        String toEmail = 'vsunetra18@gmail.com'; // change this
+        String subject = 'Console Email from Apex';
+        String body = 'Hello! This email is sent from Salesforce Console Apex program.';
+
+        // Basic email validation
+        if(String.isBlank(toEmail) ||
+           !Pattern.matches('^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$', toEmail)) {
+
+            System.debug('INVALID EMAIL ID');
+            return;
+        }
+
+        try {
+
+            Messaging.SingleEmailMessage mail =
+                new Messaging.SingleEmailMessage();
+
+            mail.setToAddresses(new String[] {toEmail});
+            mail.setSubject(subject);
+            mail.setPlainTextBody(body);
+
+            Messaging.sendEmail(
+                new Messaging.SingleEmailMessage[] {mail}
+            );
+
+            System.debug('EMAIL SENT SUCCESSFULLY');
+
+        } catch(Exception e) {
+            System.debug('ERROR WHILE SENDING EMAIL: ' + e.getMessage());
+        }
+    }
+}

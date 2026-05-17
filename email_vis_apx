@@ -1,0 +1,93 @@
+public class EmailController {
+
+    // Variables for form fields
+    public String toEmail {get; set;}
+    public String subject {get; set;}
+    public String body {get; set;}
+
+    // For attachment
+    public Blob attachmentBody {get; set;}
+    public String fileName {get; set;}
+
+    
+    // Method to send email
+    public PageReference sendEmail() {
+
+        // Email validation
+        if(String.isBlank(toEmail) || 
+           !Pattern.matches(
+               '^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$', 
+               toEmail)) {
+
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.ERROR,
+                    'Invalid Email ID'
+                )
+            );
+
+            return null;
+        }
+
+        try {
+
+            // Create email object
+            Messaging.SingleEmailMessage mail =
+                new Messaging.SingleEmailMessage();
+
+            // Set recipient
+            mail.setToAddresses(
+                new String[] {toEmail}
+            );
+
+            // Set subject
+            mail.setSubject(subject);
+
+            // Set body
+            mail.setPlainTextBody(body);
+
+            
+            // Attachment (optional)
+            if(attachmentBody != null) {
+
+                Messaging.EmailFileAttachment fileAttach =
+                    new Messaging.EmailFileAttachment();
+
+                fileAttach.setFileName(fileName);
+                fileAttach.setBody(attachmentBody);
+
+                mail.setFileAttachments(
+                    new Messaging.EmailFileAttachment[] 
+                    {fileAttach}
+                );
+            }
+
+            
+            // Send email
+            Messaging.sendEmail(
+                new Messaging.SingleEmailMessage[] {mail}
+            );
+
+            
+            // Success message
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.CONFIRM,
+                    'Email Sent Successfully'
+                )
+            );
+
+        }
+        catch(Exception e) {
+
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.ERROR,
+                    'Error : ' + e.getMessage()
+                )
+            );
+        }
+
+        return null;
+    }
+}

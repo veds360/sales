@@ -1,0 +1,38 @@
+public class EmployeeManager{
+
+    public static void addEmp(Integer empId,String Nam,String Deptt,Date Dat,String email){
+    Emp__c emp=new Emp__c();
+    emp.Name=Nam;
+    emp.Idd__c=empId;
+    emp.Birth__c=Dat;
+    emp.Email__c=email;
+    emp.Dept__c=Deptt;
+    insert emp;
+    System.debug('Employee added');
+    
+    }
+    
+    public static void viewEmps(){
+    
+     List<Emp__c>EmpList=[
+    Select Name,Id,Dept__c,Birth__c,Email__c from Emp__c
+    ];
+    
+    for(Emp__c e:EmpList){
+    System.debug('Id :'+e.Idd__c+'| Name:'+e.Name+' | Birth Date:'+e.Birth__c);
+    }
+    }
+    
+    
+    public static void deleteEmp(Integer empId){
+    List<Emp__c>empelist=[Select Idd__c from Emp__c where Idd__c=:empId];
+    if(empelist.isempty()){
+    System.debug('No employee found');
+    return;
+    }
+    delete empelist;
+    System.debug('Employee Deleted');
+    
+    }
+
+}

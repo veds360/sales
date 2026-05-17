@@ -1,0 +1,13 @@
+Navigated to Setup > Classic Email Templates > New Template.Selected Text, checked Available For Use, and used these configurations:Template Name: Employee Profile Details AlertTemplate Unique Name: Student_Registration_Confirmation_Alert (Used to link directly to Apex)Subject: Important: Your Employee Profile Details for {!Employee__c.Name}Body Layout:textDear {!Employee__c.Name},
+
+Your student record has been updated successfully. Please review your registered details below:
+
+* Roll Number: {!Employee__c.Emp_ID__c}
+* Assigned Class: {!Employee__c.Department__c}
+* Registered Mobile: {!Employee__c.Email__c}
+
+If any of this information is incorrect, please notify the administration office immediately.
+
+Best regards,
+{!User.Name}
+Use code with caution.

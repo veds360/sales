@@ -1,0 +1,74 @@
+public class EmployeeManagementSystem {
+
+    public static void addEmployee(
+        Integer empId,
+        String empName,
+        String email,
+        Date birthDate,
+        String department
+    ) {
+        try {
+            // 1. Create and insert the Employee record
+            Employee__c emp = new Employee__c();
+            emp.Emp_ID__c = empId;
+            emp.Name = empName;
+            emp.Email__c = email;
+            emp.Birth_Date__c = birthDate;
+            emp.Department__c = department;
+
+            insert emp;
+            System.debug('Employee Added Successfully with ID: ' + emp.Id);
+
+            // 2. Fetch your saved Classic Email Template
+            EmailTemplate template = [
+                SELECT Id 
+                FROM EmailTemplate 
+                WHERE DeveloperName = 'Student_Registration_Confirmation_Alert' 
+                LIMIT 1
+            ];
+
+            // 3. Render the template fields directly using the record data
+            Messaging.SingleEmailMessage renderedEmail = Messaging.renderStoredEmailTemplate(template.Id, null, emp.Id); // [1]
+
+            // 4. Construct and configure the final email transaction
+            Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+            mail.setToAddresses(new List<String>{ email }); 
+            mail.setSubject(renderedEmail.getSubject());      // Injects the compiled subject line
+            mail.setPlainTextBody(renderedEmail.getPlainTextBody()); // Injects the compiled body text
+
+            // 5. Send the email immediately
+            Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+            System.debug('Email sent successfully via Apex!');
+
+        } catch (Exception e) {
+            System.debug('Error in addEmployee process: ' + e.getMessage());
+        }
+    }
+
+    public static void viewEmployees() {
+        List<Employee__c> empList = [
+            SELECT Id, Name, Emp_ID__c, Email__c, Birth_Date__c, Department__c
+            FROM Employee__c
+        ];
+        for(Employee__c e : empList) {
+            System.debug('ID: ' + String.valueOf(e.Emp_ID__c) + ' Name: ' + e.Name);
+        }
+    }
+
+    public static void deleteEmployee(Integer empId) {
+        List<Employee__c> empList = [
+            SELECT Id FROM Employee__c WHERE Emp_ID__c = :empId LIMIT 1
+        ];
+        if (!empList.isEmpty()) {
+            try {
+                delete empList;
+                System.debug('Employee Deleted Successfully');
+            } catch (Exception e) {
+                System.debug('Error deleting employee: ' + e.getMessage());
+            }
+        } else {
+            System.debug('No employee found with ID: ' + empId);
+        }
+    }
+}
+

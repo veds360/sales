@@ -1,0 +1,64 @@
+public class practice{
+
+public static void addEmp(String nam,String email,String dept,Date birth,Integer idd){
+
+List<Employee__c>empList=[Select Id from Employee__c where  Emp_Id__c=:idd];
+
+if(empList.size()>0){
+System.debug('Employee exists');
+return;
+}
+
+Employee__c emp=new Employee__c();
+emp.Name=nam;
+emp.Email__c=email;
+emp.Department__c=dept;
+emp.Emp_Id__c=idd;
+emp.Birth_Date__c=birth;
+
+insert emp;
+System.debug('Employee added');
+
+} 
+
+
+public static void show(){
+List<Employee__c>empe=[Select Id,Name,Email__c,Department__c,Birth_Date__c,Emp_Id__c from Employee__c];
+
+if(empe.isEmpty()){
+System.debug('No employee found');
+return;
+}
+
+for(Employee__c e:empe){
+System.debug('Name:'+e.Name+'  | Email:'+e.Email__c+'  | Department:'+e.Department__c+'  | Birth Date:'+e.Birth_Date__c+'  |Id:'+e.Emp_Id__c);
+}
+
+}
+
+
+
+
+public static void dle(Integer id){
+List<Employee__c>dele=[Select Id from Employee__c where Emp_Id__c=:id];
+if(dele.isEmpty()){
+System.debug('Employee not found');
+return;
+}
+delete dele[0];
+System.debug('Employee deleted');
+}
+
+public static void updateDept(String Dept,Integer id){
+List<Employee__c>emp2=[Select Id,Department__c from Employee__c where Emp_Id__c=:id];
+
+if(emp2.isEmpty()){
+System.debug('Employee not found');
+return;
+}
+Employee__c emp=emp2[0];
+emp.Department__c=Dept;
+update emp;
+}
+
+}
