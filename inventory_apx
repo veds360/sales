@@ -1,0 +1,64 @@
+public class BankAccountSystem {
+
+    // CREATE
+    public static void createCustomer(Integer empId, String name, String email, Date dob, String dept) {
+
+        Customer__c c = new Customer__c();
+
+        c.Name = name;
+        c.Emp_ID__c = empId;
+        c.Email__c = email;
+        c.Birth_Date__c = dob;
+        c.Department__c = dept;
+
+        insert c;
+
+        System.debug('Customer Created Successfully: ' + c);
+    }
+
+    // READ (ALL)
+    public static void viewCustomers() {
+
+        List<Customer__c> customers = [
+            SELECT Id, Name, Emp_ID__c, Email__c, Birth_Date__c, Department__c
+            FROM Customer__c
+        ];
+
+        System.debug('===== CUSTOMER LIST =====');
+
+        for (Customer__c c : customers) {
+            System.debug(c.Emp_ID__c + ' | ' + c.Name + ' | ' + c.Email__c + ' | ' + c.Department__c);
+        }
+    }
+
+    // UPDATE (Department only)
+    public static void updateCustomer(Integer empId, String newDept) {
+
+        Customer__c c = [
+            SELECT Id, Department__c
+            FROM Customer__c
+            WHERE Emp_ID__c = :empId
+            LIMIT 1
+        ];
+
+        c.Department__c = newDept;
+        update c;
+
+        System.debug('Customer Updated Successfully');
+    }
+
+    // DELETE
+    public static void deleteCustomer(Integer empId) {
+
+        Customer__c c = [
+            SELECT Id
+            FROM Customer__c
+            WHERE Emp_ID__c = :empId
+            LIMIT 1
+        ];
+
+        delete c;
+
+        System.debug('Customer Deleted Successfully');
+    }
+}

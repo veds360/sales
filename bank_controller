@@ -1,0 +1,114 @@
+public class ProductController {
+
+    public Product__c product { get; set; }
+
+    public ProductController() {
+        product = new Product__c();
+    }
+
+    // ================= INSERT (with validation) =================
+    public PageReference saveProduct() {
+
+        if (product.Manufacture_Date__c != null &&
+            product.Expiry_Date__c != null &&
+            product.Manufacture_Date__c >= product.Expiry_Date__c) {
+
+            ApexPages.addMessage(new ApexPages.Message(
+                ApexPages.Severity.ERROR,
+                'Manufacture Date must be LESS than Expiry Date'
+            ));
+            return null;
+        }
+
+        try {
+            insert product;
+
+            ApexPages.addMessage(new ApexPages.Message(
+                ApexPages.Severity.CONFIRM,
+                'Product Saved Successfully'
+            ));
+
+            product = new Product__c();
+
+        } catch (Exception e) {
+            ApexPages.addMessage(new ApexPages.Message(
+                ApexPages.Severity.ERROR,
+                e.getMessage()
+            ));
+        }
+
+        return null;
+    }
+
+    // ================= LIST =================
+    public List<Product__c> getProducts() {
+        return [
+            SELECT Id, Name, Serial_No__c, Manufacture_Date__c, Expiry_Date__c
+            FROM Product__c
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    // ================= DELETE =================
+    public PageReference deleteProduct() {
+
+        String id = ApexPages.currentPage().getParameters().get('id');
+
+        if (id != null) {
+            delete [SELECT Id FROM Product__c WHERE Id = :id];
+        }
+
+        return null;
+    }
+
+    // ================= LOAD FOR EDIT =================
+    public PageReference editProduct() {
+
+        String id = ApexPages.currentPage().getParameters().get('id');
+
+        if (id != null) {
+            product = [
+                SELECT Id, Name, Serial_No__c, Manufacture_Date__c, Expiry_Date__c
+                FROM Product__c
+                WHERE Id = :id
+                LIMIT 1
+            ];
+        }
+
+        return null;
+    }
+
+    // ================= UPDATE =================
+    public PageReference updateProduct() {
+
+        if (product.Manufacture_Date__c != null &&
+            product.Expiry_Date__c != null &&
+            product.Manufacture_Date__c >= product.Expiry_Date__c) {
+
+            ApexPages.addMessage(new ApexPages.Message(
+                ApexPages.Severity.ERROR,
+                'Manufacture Date must be LESS than Expiry Date'
+            ));
+            return null;
+        }
+
+        try {
+            update product;
+
+            ApexPages.addMessage(new ApexPages.Message(
+                ApexPages.Severity.CONFIRM,
+                'Product Updated Successfully'
+            ));
+
+            product = new Product__c();
+
+        } catch (Exception e) {
+            ApexPages.addMessage(new ApexPages.Message(
+                ApexPages.Severity.ERROR,
+                e.getMessage()
+            ));
+        }
+
+        return null;
+    }
+}

@@ -1,0 +1,66 @@
+<apex:page controller="ProductController">
+    <apex:form >
+
+        <!-- ✅ IMPORTANT: Messages must be at TOP -->
+        <apex:pageMessages id="msg"/>
+
+        <h2>Product Inventory System</h2>
+
+        <!-- ================= FORM ================= -->
+        <apex:pageBlock title="Add / Edit Product">
+
+            <apex:pageBlockSection columns="1">
+
+                <apex:inputField value="{!product.Name}" label="Product Name"/>
+                <apex:inputField value="{!product.Serial_No__c}" label="Serial No"/>
+                <apex:inputField value="{!product.Manufacture_Date__c}" label="Manufacture Date"/>
+                <apex:inputField value="{!product.Expiry_Date__c}" label="Expiry Date"/>
+
+            </apex:pageBlockSection>
+
+            <!-- INSERT -->
+            <apex:commandButton value="Save"
+                action="{!saveProduct}"
+                rerender="msg,table"/>
+
+            <!-- UPDATE -->
+            <apex:commandButton value="Update"
+                action="{!updateProduct}"
+                rerender="msg,table"/>
+
+        </apex:pageBlock>
+
+        <!-- ================= TABLE ================= -->
+        <apex:pageBlock title="Product List">
+
+            <apex:pageBlockTable value="{!products}" var="p" id="table">
+
+                <apex:column value="{!p.Name}" headerValue="Product Name"/>
+                <apex:column value="{!p.Serial_No__c}" headerValue="Serial No"/>
+                <apex:column value="{!p.Manufacture_Date__c}" headerValue="Manufacture Date"/>
+                <apex:column value="{!p.Expiry_Date__c}" headerValue="Expiry Date"/>
+
+                <!-- EDIT -->
+                <apex:column headerValue="Edit">
+                    <apex:commandLink value="Edit"
+                        action="{!editProduct}"
+                        rerender="msg">
+                        <apex:param name="id" value="{!p.Id}" assignTo="{!$CurrentPage.parameters.id}"/>
+                    </apex:commandLink>
+                </apex:column>
+
+                <!-- DELETE -->
+                <apex:column headerValue="Delete">
+                    <apex:commandLink value="Delete"
+                        action="{!deleteProduct}"
+                        rerender="msg,table">
+                        <apex:param name="id" value="{!p.Id}" assignTo="{!$CurrentPage.parameters.id}"/>
+                    </apex:commandLink>
+                </apex:column>
+
+            </apex:pageBlockTable>
+
+        </apex:pageBlock>
+
+    </apex:form>
+</apex:page>
